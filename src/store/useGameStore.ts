@@ -162,13 +162,6 @@ export const useGameStore = create<GameState & GameActions>()(
           propImmersionBonus: s.propImmersionBonus + immersionGained,
         }))
 
-        get().addLedgerRecord(
-          matched ? '收入' : '支出',
-          '道具使用',
-          matched ? immersionGained : 0,
-          `${prop.name}${matched ? '贴合标签' : '使用不当'}`
-        )
-
         if (matched) {
           set((s) => ({
             customers: s.customers.map((c) => ({
@@ -178,15 +171,31 @@ export const useGameStore = create<GameState & GameActions>()(
           }))
         }
 
-        const scholars = state.customers.filter((c) => c.type === '书生' && c.seatId !== null)
-        if (!matched && scholars.length > 0 && Math.random() < 0.6) {
-          const criticPool = SCHOLAR_CRITICISM.filter((c) => c.id.includes(prop.id.replace('p', '')))
-          const pool = criticPool.length > 0 ? criticPool : SCHOLAR_CRITICISM
-          const ev = pool[Math.floor(Math.random() * pool.length)]
-          setTimeout(() => set({ currentInterruption: ev }), 300)
+        if (!matched) {
+          const scholars = state.customers.filter((c) => c.type === '书生' && c.seatId !== null)
+          if (scholars.length > 0) {
+            const criticPool = SCHOLAR_CRITICISM.filter((c) => c.id.includes(prop.id.replace('p', '')))
+            const pool = criticPool.length > 0 ? criticPool : SCHOLAR_CRITICISM
+            const ev = pool[Math.floor(Math.random() * pool.length)]
+            setTimeout(() => set({ currentInterruption: ev }), 300)
+          } else {
+            set((s) => ({
+              customers: s.customers.map((c) => ({
+                ...c,
+                satisfaction: c.seatId !== null ? Math.max(0, c.satisfaction - 5) : c.satisfaction,
+              })),
+              reputation: Math.max(0, s.reputation - 1),
+            }))
+            get().addLedgerRecord(
+              '支出',
+              '道具失当',
+              0,
+              `${prop.name}使用不当，观众不满`
+            )
+          }
         }
 
-        if (matched && prop.rarity === '稀有' && Math.random() < 0.5) {
+        if (matched && prop.rarity === '稀有') {
           const pool = HIDDEN_INTERRUPTIONS.filter((h) => {
             if (propId === 'p3') return h.id.includes('paper')
             if (propId === 'p5') return h.id.includes('map')
