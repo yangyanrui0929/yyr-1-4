@@ -3,25 +3,22 @@ import { persist } from 'zustand/middleware'
 import type {
   GameState,
   Weather,
-  Snack,
   Seat,
-  Customer,
   Story,
-  StoryBranch,
-  InterruptionEvent,
   InterruptionOption,
   LedgerRecord,
   StoryRecord,
   ReputationHistory,
-  Renovation,
+  PropUsage,
 } from '@/types'
 import { STORIES } from '@/data/stories'
 import { initSnacks } from '@/data/snacks'
 import { initSeats } from '@/data/seats'
 import { initRenovations, getUpgradeCost } from '@/data/renovations'
-import { INTERRUPTIONS } from '@/data/interruptions'
+import { INTERRUPTIONS, SCHOLAR_CRITICISM, HIDDEN_INTERRUPTIONS } from '@/data/interruptions'
 import { generateRandomCustomers } from '@/data/customers'
 import { calcSettlement } from '@/utils/settlement'
+import { initProps } from '@/data/props'
 
 const WEATHERS: Weather[] = ['晴', '晴', '晴', '云', '云', '雨', '雪']
 
@@ -50,6 +47,7 @@ const initialState: GameState = {
   reputation: 30,
   weather: '晴',
   snacks: initSnacks(),
+  props: initProps(),
   seats: initSeats(),
   renovations: initRenovations(),
   customers: [],
@@ -67,10 +65,14 @@ const initialState: GameState = {
   storyScores: {},
   isSettlement: false,
   lastSettlement: null,
+  usedPropsThisPerformance: [],
+  propImmersionBonus: 0,
 }
 
 interface GameActions {
   buySnack: (snackId: string, qty: number) => void
+  buyProp: (propId: string, qty: number) => void
+  useProp: (propId: string) => void
   moveSeat: (seatId: number, x: number, y: number) => void
   upgradeRenovation: (renoId: string) => void
   switchToNight: () => void
@@ -107,6 +109,94 @@ export const useGameStore = create<GameState & GameActions>()(
           ),
         }))
         get().addLedgerRecord('支出', '茶点采购', actualCost, `采购${snack.name} x${actualQty}`)
+      },
+
+      buyProp: (propId: string, qty: number) => {
+        const state = get()
+        const prop = state.props.find((p) => p.id === propId)
+        if (!prop) return
+        const totalCost = prop.cost * qty
+        if (state.gold < totalCost) return
+        const newStock = Math.min(prop.maxStock, prop.stock + qty)
+        const actualQty = newStock - prop.stock
+        if (actualQty <= 0) return
+        const actualCost = prop.cost * actualQty
+
+        set((s) => ({
+          gold: s.gold - actualCost,
+          props: s.props.map((x) =>
+            x.id === propId ? { ...x, stock: newStock } : x
+          ),
+        }))
+        get().addLedgerRecord('支出', '道具采购', actualCost, `采购${prop.name} x${actualQty}`)
+      },
+
+      useProp: (propId: string) => {
+        const state = get()
+        if (!state.performanceActive || state.currentInterruption) return
+        const prop = state.props.find((p) => p.id === propId)
+        if (!prop || prop.stock <= 0) return
+        if (!state.currentBranch) return
+
+        const branchTags = state.currentBranch.tags
+        const matched = prop.tags.some((t) => branchTags.includes(t))
+        const immersionGained = matched ? prop.immersionBonus : 0
+
+        const usedIds = state.usedPropsThisPerformance.map((u) => u.propId)
+        if (usedIds.includes(propId)) return
+
+        const newProps = state.props.map((x) =>
+          x.id === propId ? { ...x, stock: x.stock - 1 } : x
+        )
+
+        const usage: PropUsage = {
+          propId,
+          timestamp: Date.now(),
+          matched,
+          immersionGained,
+        }
+
+        set((s) => ({
+          props: newProps,
+          usedPropsThisPerformance: [...s.usedPropsThisPerformance, usage],
+          propImmersionBonus: s.propImmersionBonus + immersionGained,
+        }))
+
+        get().addLedgerRecord(
+          matched ? '收入' : '支出',
+          '道具使用',
+          matched ? immersionGained : 0,
+          `${prop.name}${matched ? '贴合标签' : '使用不当'}`
+        )
+
+        if (matched) {
+          set((s) => ({
+            customers: s.customers.map((c) => ({
+              ...c,
+              satisfaction: Math.max(0, Math.min(100, c.satisfaction + Math.floor(immersionGained / 3))),
+            })),
+          }))
+        }
+
+        const scholars = state.customers.filter((c) => c.type === '书生' && c.seatId !== null)
+        if (!matched && scholars.length > 0 && Math.random() < 0.6) {
+          const criticPool = SCHOLAR_CRITICISM.filter((c) => c.id.includes(prop.id.replace('p', '')))
+          const pool = criticPool.length > 0 ? criticPool : SCHOLAR_CRITICISM
+          const ev = pool[Math.floor(Math.random() * pool.length)]
+          setTimeout(() => set({ currentInterruption: ev }), 300)
+        }
+
+        if (matched && prop.rarity === '稀有' && Math.random() < 0.5) {
+          const pool = HIDDEN_INTERRUPTIONS.filter((h) => {
+            if (propId === 'p3') return h.id.includes('paper')
+            if (propId === 'p5') return h.id.includes('map')
+            return false
+          })
+          if (pool.length > 0) {
+            const ev = pool[Math.floor(Math.random() * pool.length)]
+            setTimeout(() => set({ currentInterruption: ev }), 300)
+          }
+        }
       },
 
       moveSeat: (seatId: number, x: number, y: number) => {
@@ -194,7 +284,7 @@ export const useGameStore = create<GameState & GameActions>()(
       startPerformance: () => {
         const state = get()
         if (!state.currentStory || !state.currentBranch) return
-        set({ performanceActive: true, storyProgress: 0 })
+        set({ performanceActive: true, storyProgress: 0, usedPropsThisPerformance: [], propImmersionBonus: 0 })
       },
 
       tickPerformance: () => {
@@ -290,7 +380,8 @@ export const useGameStore = create<GameState & GameActions>()(
           state.lastStoryDay,
           state.storyScores,
           state.reputation,
-          state.snacks
+          state.snacks,
+          state.propImmersionBonus
         )
 
         const storyRecord: StoryRecord = {
@@ -340,6 +431,8 @@ export const useGameStore = create<GameState & GameActions>()(
           get().addLedgerRecord('收入', '热度加成', result.storyHeatBonus, '故事热门')
         if (result.serialExpectBonus > 0)
           get().addLedgerRecord('收入', '连载期待', result.serialExpectBonus, '观众期待')
+        if (result.propImmersionBonus > 0)
+          get().addLedgerRecord('收入', '道具沉浸', result.propImmersionBonus, '道具使用得当')
         if (result.tips > 0)
           get().addLedgerRecord('收入', '客人打赏', result.tips, '客人满意打赏')
         if (result.snackRevenue > 0)
@@ -393,6 +486,7 @@ export const useGameStore = create<GameState & GameActions>()(
         gold: s.gold,
         reputation: s.reputation,
         snacks: s.snacks,
+        props: s.props,
         seats: s.seats,
         renovations: s.renovations,
         ledger: s.ledger,

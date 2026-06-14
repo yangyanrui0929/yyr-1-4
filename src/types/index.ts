@@ -131,6 +131,7 @@ export interface GameState {
   reputation: number
   weather: Weather
   snacks: Snack[]
+  props: Prop[]
   seats: Seat[]
   renovations: Renovation[]
   customers: Customer[]
@@ -148,6 +149,8 @@ export interface GameState {
   storyScores: Record<string, number[]>
   isSettlement: boolean
   lastSettlement: SettlementResult | null
+  usedPropsThisPerformance: PropUsage[]
+  propImmersionBonus: number
 }
 
 export interface SettlementResult {
@@ -158,6 +161,7 @@ export interface SettlementResult {
   seatViewBonus: number
   storyHeatBonus: number
   serialExpectBonus: number
+  propImmersionBonus: number
   badReviewPenalty: number
   tips: number
   snackRevenue: number
@@ -169,4 +173,26 @@ export interface SettlementResult {
 export interface CalcResult {
   value: number
   details: Record<string, number>
+}
+
+export type PropRarity = '普通' | '稀有'
+
+export interface Prop {
+  id: string
+  name: string
+  emoji: string
+  cost: number
+  rarity: PropRarity
+  tags: string[]
+  description: string
+  immersionBonus: number
+  stock: number
+  maxStock: number
+}
+
+export interface PropUsage {
+  propId: string
+  timestamp: number
+  matched: boolean
+  immersionGained: number
 }

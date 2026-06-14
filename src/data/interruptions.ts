@@ -1,5 +1,236 @@
 import type { InterruptionEvent } from '@/types'
 
+export const SCHOLAR_CRITICISM: InterruptionEvent[] = [
+  {
+    id: 'scholar-critic-1',
+    customerType: '书生',
+    content: '一书生冷笑一声，折扇轻合：「哼，这折扇本是才子佳人之物，用来讲江湖打打杀杀，未免驴唇不对马嘴！」',
+    options: [
+      {
+        text: '拱手赔笑：「相公教训得是，小的一时疏忽，下次定当留意」',
+        satisfactionEffect: -5,
+        reputationEffect: -1,
+        goldEffect: 0,
+      },
+      {
+        text: '正色道：「相公有所不知，江湖侠士也有儒雅风流之人」',
+        satisfactionEffect: -15,
+        reputationEffect: -3,
+        goldEffect: 0,
+      },
+      {
+        text: '连忙收起道具：「相公说得对，这就撤下」',
+        satisfactionEffect: 5,
+        reputationEffect: 0,
+        goldEffect: 0,
+      },
+    ],
+  },
+  {
+    id: 'scholar-critic-2',
+    customerType: '书生',
+    content: '那书生皱眉道：「惊堂木乃是官府升堂之用，放在这风月故事里，岂不是焚琴煮鹤？」',
+    options: [
+      {
+        text: '赔笑道：「相公高见，小的确实用错了地方」',
+        satisfactionEffect: -3,
+        reputationEffect: -1,
+        goldEffect: 0,
+      },
+      {
+        text: '辩驳道：「才子也有断案之时，惊堂木为何用不得？」',
+        satisfactionEffect: -18,
+        reputationEffect: -4,
+        goldEffect: 0,
+      },
+      {
+        text: '默然收走道具，继续说书',
+        satisfactionEffect: 0,
+        reputationEffect: -2,
+        goldEffect: 0,
+      },
+    ],
+  },
+  {
+    id: 'scholar-critic-3',
+    customerType: '书生',
+    content: '书生摇头晃脑：「子不语怪力乱神。这灯影纸人用来演鬼怪之事，实乃蛊惑人心！」',
+    options: [
+      {
+        text: '躬身道：「相公教训得是，小的只是说书助兴，并无他意」',
+        satisfactionEffect: -8,
+        reputationEffect: -2,
+        goldEffect: 0,
+      },
+      {
+        text: '「聊斋亦是文人所写，相公何必执着？」',
+        satisfactionEffect: -20,
+        reputationEffect: -5,
+        goldEffect: 0,
+      },
+      {
+        text: '连忙收起纸人：「是是是，小的这就收了」',
+        satisfactionEffect: 3,
+        reputationEffect: 0,
+        goldEffect: 0,
+      },
+    ],
+  },
+  {
+    id: 'scholar-critic-4',
+    customerType: '书生',
+    content: '书生掩鼻道：「这烟香之气缭绕，讲的却是儿女情长，意境全无，俗不可耐！」',
+    options: [
+      {
+        text: '赔笑道：「是小的考虑不周，这就掐灭」',
+        satisfactionEffect: -5,
+        reputationEffect: -1,
+        goldEffect: 0,
+      },
+      {
+        text: '「焚香抚琴古来有之，相公何出此言？」',
+        satisfactionEffect: -15,
+        reputationEffect: -3,
+        goldEffect: 0,
+      },
+      {
+        text: '默默掐灭香烟',
+        satisfactionEffect: 2,
+        reputationEffect: -1,
+        goldEffect: 0,
+      },
+    ],
+  },
+  {
+    id: 'scholar-critic-5',
+    customerType: '书生',
+    content: '书生冷笑道：「一张破地图也敢拿出来卖弄？讲风月故事还用得着看地图？贻笑大方！」',
+    options: [
+      {
+        text: '尴尬收图：「相公说得是，小的班门弄斧了」',
+        satisfactionEffect: -8,
+        reputationEffect: -2,
+        goldEffect: 0,
+      },
+      {
+        text: '「读万卷书行万里路，地图有何可笑？」',
+        satisfactionEffect: -18,
+        reputationEffect: -4,
+        goldEffect: 0,
+      },
+      {
+        text: '低头不语，收起地图继续说书',
+        satisfactionEffect: -3,
+        reputationEffect: -2,
+        goldEffect: 0,
+      },
+    ],
+  },
+]
+
+export const HIDDEN_INTERRUPTIONS: InterruptionEvent[] = [
+  {
+    id: 'hidden-paper-1',
+    customerType: '书生',
+    content: '那灯影纸人在灯火下摇曳生姿，一书生抚掌赞叹：「妙哉！这纸人做工精巧，配合神怪故事真是天衣无缝，竟让我有身临其境之感！」',
+    options: [
+      {
+        text: '拱手笑道：「多谢相公赏识，小的定当再接再厉」',
+        satisfactionEffect: 25,
+        reputationEffect: 5,
+        goldEffect: 20,
+      },
+      {
+        text: '「相公过奖了，此物确乃祖传手艺」',
+        satisfactionEffect: 20,
+        reputationEffect: 4,
+        goldEffect: 15,
+      },
+      {
+        text: '故作谦虚：「雕虫小技，不足挂齿」',
+        satisfactionEffect: 15,
+        reputationEffect: 3,
+        goldEffect: 10,
+      },
+    ],
+  },
+  {
+    id: 'hidden-paper-2',
+    customerType: '江湖人',
+    content: '一江湖客看得入神，拍桌道：「好个灯影纸人！这狐仙的模样竟与我当年在荒山中见到的一般无二！店家好本事！」',
+    options: [
+      {
+        text: '敬酒道：「客官见多识广，小的佩服」',
+        satisfactionEffect: 30,
+        reputationEffect: 6,
+        goldEffect: 30,
+      },
+      {
+        text: '「原来客官也有此奇遇，真是有缘」',
+        satisfactionEffect: 25,
+        reputationEffect: 5,
+        goldEffect: 25,
+      },
+      {
+        text: '拱手微笑：「客官说笑了」',
+        satisfactionEffect: 18,
+        reputationEffect: 3,
+        goldEffect: 15,
+      },
+    ],
+  },
+  {
+    id: 'hidden-map-1',
+    customerType: '官员',
+    content: '一位官员模样的客人凝视旧地图，捋须道：「这地图所绘山川关隘，与老夫早年行军所见分毫不差。店家有心了，此等古物难得一见。」',
+    options: [
+      {
+        text: '恭敬道：「大人慧眼，此图乃前朝旧物，小的偶然得之」',
+        satisfactionEffect: 28,
+        reputationEffect: 8,
+        goldEffect: 40,
+      },
+      {
+        text: '「大人过誉，小的只是借物助兴」',
+        satisfactionEffect: 22,
+        reputationEffect: 6,
+        goldEffect: 30,
+      },
+      {
+        text: '连忙收起地图：「不敢在大人面前卖弄」',
+        satisfactionEffect: 15,
+        reputationEffect: 5,
+        goldEffect: 20,
+      },
+    ],
+  },
+  {
+    id: 'hidden-map-2',
+    customerType: '商贾',
+    content: '一商人凑近细看地图，眼中放光：「店家这地图标记得细致！这几处商道我走了二十年，竟与图上丝毫不差！好东西！」',
+    options: [
+      {
+        text: '笑道：「客官果然是走南闯北的人物」',
+        satisfactionEffect: 25,
+        reputationEffect: 5,
+        goldEffect: 50,
+      },
+      {
+        text: '「此图乃前朝商旅所绘，最是详尽」',
+        satisfactionEffect: 22,
+        reputationEffect: 4,
+        goldEffect: 45,
+      },
+      {
+        text: '拱手：「客官喜欢就好」',
+        satisfactionEffect: 18,
+        reputationEffect: 3,
+        goldEffect: 35,
+      },
+    ],
+  },
+]
+
 export const INTERRUPTIONS: InterruptionEvent[] = [
   {
     id: 'i1',

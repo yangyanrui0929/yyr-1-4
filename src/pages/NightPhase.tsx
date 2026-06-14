@@ -3,6 +3,7 @@ import { ArrowLeft, Sun } from 'lucide-react'
 import StatusPanel from '@/components/StatusPanel'
 import StoryPicker from '@/components/StoryPicker'
 import Performance from '@/components/Performance'
+import PropStand from '@/components/PropStand'
 import Settlement from '@/components/Settlement'
 import { useGameStore } from '@/store/useGameStore'
 
@@ -39,6 +40,7 @@ export default function NightPhase() {
         <div className="grid grid-cols-1 gap-6">
           <StoryPicker />
           <Performance />
+          <PropStand />
         </div>
 
         <Settlement />

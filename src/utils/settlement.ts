@@ -26,7 +26,8 @@ export function calcSettlement(
   lastStoryDay: Record<string, number>,
   storyScores: Record<string, number[]>,
   reputation: number,
-  snacks: Snack[]
+  snacks: Snack[],
+  propImmersionBonus: number = 0
 ): SettlementResult {
   const audience = customers.filter((c) => c.seatId !== null)
   const audienceCount = audience.length
@@ -48,6 +49,7 @@ export function calcSettlement(
   const seatViewBonus = Math.round(baseEarnings * (view.value / 100) * 0.5)
   const storyHeatBonus = Math.round(baseEarnings * (heat.value / 100) * 0.7)
   const serialExpectBonus = Math.round(baseEarnings * (expect.value / 100) * 0.4)
+  const propImmersionBonusGold = Math.round(baseEarnings * (propImmersionBonus / 100) * 1.2)
 
   let tips = 0
   for (const c of audience) {
@@ -81,6 +83,7 @@ export function calcSettlement(
     seatViewBonus +
     storyHeatBonus +
     serialExpectBonus +
+    propImmersionBonusGold +
     tips +
     snackRevenue -
     badReviewPenalty
@@ -93,7 +96,8 @@ export function calcSettlement(
   const satisfactionDelta = Math.round((avgSatisfaction - 50) * 0.15)
   const heatDelta = Math.round((heat.value - 50) * 0.1)
   const badReviewDelta = -badReview.value
-  const reputationDelta = satisfactionDelta + heatDelta + badReviewDelta
+  const propDelta = Math.round(propImmersionBonus * 0.12)
+  const reputationDelta = satisfactionDelta + heatDelta + badReviewDelta + propDelta
 
   return {
     day,
@@ -103,6 +107,7 @@ export function calcSettlement(
     seatViewBonus,
     storyHeatBonus,
     serialExpectBonus,
+    propImmersionBonus: propImmersionBonusGold,
     badReviewPenalty,
     tips,
     snackRevenue,

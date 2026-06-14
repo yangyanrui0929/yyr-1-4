@@ -2,6 +2,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Moon } from 'lucide-react'
 import StatusPanel from '@/components/StatusPanel'
 import TeaShop from '@/components/TeaShop'
+import PropShop from '@/components/PropShop'
 import SeatGrid from '@/components/SeatGrid'
 import Renovation from '@/components/Renovation'
 import Ledger from '@/components/Ledger'
@@ -49,6 +50,7 @@ export default function DayPhase() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="space-y-6">
             <TeaShop />
+            <PropShop />
             <Renovation />
           </div>
           <div className="space-y-6">
