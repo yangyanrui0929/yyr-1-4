@@ -1,0 +1,73 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+build
+*.local
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Caches and tool output
+.cache/
+.vite/
+.turbo/
+.next/
+.parcel-cache/
+.pnpm-store/
+.npm/
+.eslintcache
+*.tsbuildinfo
+coverage/
+tmp/
+temp/
+.trae/
+
+# Archives and packaged artifacts
+*.zip
+*.7z
+*.rar
+*.tar
+*.tar.gz
+*.tgz
+*.gz
+*.br
+
+# Obvious large/binary generated files
+*.iso
+*.dmg
+*.exe
+*.msi
+*.mp4
+*.webm
+*.mov
+*.avi
+*.mkv
+*.mp3
+*.wav
+*.flac
+*.psd
+*.ai
+*.sketch
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
